@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+
+<html lang="ru">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>PHOENIX ARENA</title>
+
+<style>
+
+*{box-sizing:border-box}
+
+body{
+
+ margin:0;background:#090910;color:#fff;
+
+ font-family:Arial,sans-serif;
+
+ min-height:100vh;padding:20px;
+
+}
+
+.app{max-width:480px;margin:auto}
+
+header{text-align:center;padding:15px 0 25px}
+
+.logo{font-size:27px;font-weight:900;letter-spacing:3px;color:#ff9b35}
+
+.subtitle{color:#999;font-size:12px;letter-spacing:3px}
+
+.card{
+
+ background:linear-gradient(145deg,#191923,#101018);
+
+ border:1px solid #34313c;border-radius:20px;
+
+ padding:18px;margin-bottom:16px;
+
+}
+
+.profile{display:flex;align-items:center;gap:15px}
+
+.hero{
+
+ width:85px;height:85px;border-radius:18px;
+
+ background:radial-gradient(circle,#67301b,#17121c);
+
+ display:flex;align-items:center;justify-content:center;
+
+ font-size:48px;
+
+}
+
+h2{font-size:19px;margin:0 0 7px}
+
+.muted{color:#999;font-size:13px}
+
+.stats{display:flex;justify-content:space-between;margin-top:18px}
+
+.stat{text-align:center;font-size:13px;color:#aaa}
+
+.stat b{display:block;color:#ffbd62;font-size:20px;margin-top:5px}
+
+.section-title{font-size:17px;font-weight:bold;margin:22px 0 12px}
+
+.fight{
+
+ display:flex;align-items:center;justify-content:space-between;
+
+ text-align:center;gap:10px;
+
+}
+
+.fighter{width:44%}
+
+.avatar{font-size:58px;margin:8px}
+
+.name{font-weight:bold;font-size:14px}
+
+.hp{height:11px;background:#38333c;border-radius:10px;overflow:hidden;margin-top:10px}
+
+.hp div{height:100%;background:#e64a42;transition:width .3s}
+
+.hptext{font-size:11px;color:#aaa;margin-top:5px}
+
+.vs{color:#ff9d42;font-weight:bold}
+
+button{
+
+ width:100%;border:0;border-radius:13px;padding:15px;
+
+ background:linear-gradient(100deg,#e85a24,#ffad42);
+
+ color:#1b1010;font-size:15px;font-weight:bold;
+
+ margin-top:10px;cursor:pointer;
+
+}
+
+button:disabled{opacity:.45}
+
+.skill{
+
+ background:#24222d;color:white;border:1px solid #45404e;
+
+ text-align:left;margin-top:9px;
+
+}
+
+.skill.selected{border:2px solid #ff9e39;background:#38271f}
+
+.skill small{display:block;color:#bbb;font-weight:normal;margin-top:5px}
+
+#log{
+
+ background:#11111a;border-radius:12px;padding:13px;
+
+ min-height:65px;color:#ccc;font-size:13px;line-height:1.6;
+
+}
+
+#status{text-align:center;color:#ffbd62;margin:12px 0;font-size:14px}
+
+.footer{text-align:center;color:#555;font-size:11px;margin:25px 0}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="app">
+
+<header>
+
+ <div class="logo">PHOENIX ARENA</div>
+
+ <div class="subtitle">BATTLE • EVOLVE • CONQUER</div>
+
+</header>
+
+<div class="card">
+
+ <div class="profile">
+
+  <div class="hero">🐦‍⬛</div>
+
+  <div>
+
+   <h2>Чёрный феникс</h2>
+
+   <div class="muted">Уровень <span id="level">1</span></div>
+
+   <div class="muted">🔥 Путь возрождения</div>
+
+  </div>
+
+ </div>
+
+ <div class="stats">
+
+  <div class="stat">СИЛА<b id="power">100</b></div>
+
+  <div class="stat">КРИСТАЛЛЫ<b id="crystals">0</b></div>
+
+  <div class="stat">ПОБЕДЫ<b id="wins">0</b></div>
+
+ </div>
+
+</div>
+
+<div class="section-title">⚔️ Боевая арена</div>
+
+<div class="card">
+
+ <div class="fight">
+
+  <div class="fighter">
+
+   <div class="avatar">🐦‍⬛</div>
+
+   <div class="name">Твой феникс</div>
+
+   <div class="hp"><div id="playerBar" style="width:100%"></div></div>
+
+   <div class="hptext" id="playerHp">1000 / 1000 HP</div>
+
+  </div>
+
+  <div class="vs">VS</div>
+
+  <div class="fighter">
+
+   <div class="avatar">🐉</div>
+
+   <div class="name">Противник</div>
+
+   <div class="hp"><div id="enemyBar" style="width:100%"></div></div>
+
+   <div class="hptext" id="enemyHp">1000 / 1000 HP</div>
+
+  </div>
+
+ </div>
+
+ <div id="status">Найди соперника, чтобы начать бой</div>
+
+ <button id="find" onclick="findEnemy()">🔎 Найти соперника</button>
+
+ <div id="battle" style="display:none">
+
+  <div class="section-title">Выбери один навык</div>
+
+  <button class="skill" onclick="choose(0)" id="s0">
+
+   🔥 Огненный шар
+
+   <small>Наносит 150 урона</small>
+
+  </button>
+
+  <button class="skill" onclick="choose(1)" id="s1">
+
+   🪽 Пламенные крылья
+
+   <small>Наносит 220 урона</small>
+
+  </button>
+
+  <button class="skill" onclick="choose(2)" id="s2">
+
+   🛡️ Огненный щит
+
+   <small>Защищает от следующей атаки</small>
+
+  </button>
+
+ </div>
+
+</div>
+
+<div class="section-title">📜 Журнал боя</div>
+
+<div id="log">Здесь появится история твоих сражений.</div>
+
+<div class="footer">PHOENIX ARENA • VERSION 0.1</div>
+
+</div>
+
+<script>
+
+let playerHP=1000,enemyHP=1000;
+
+let crystals=0,wins=0,level=1;
+
+let shield=false,active=false,selected=false;
+
+function findEnemy(){
+
+ playerHP=1000;enemyHP=1000;
+
+ shield=false;active=true;selected=false;
+
+ update();
+
+ document.getElementById("find").style.display="none";
+
+ document.getElementById("battle").style.display="block";
+
+ document.getElementById("status").textContent="Соперник найден! Выбирай навык.";
+
+ document.getElementById("log").textContent="Бой начался! Оба игрока выбирают навык одновременно.";
+
+ resetButtons();
+
+}
+
+function resetButtons(){
+
+ for(let i=0;i<3;i++){
+
+  document.getElementById("s"+i).classList.remove("selected");
+
+  document.getElementById("s"+i).disabled=false;
+
+ }
+
+}
+
+function choose(n){
+
+ if(!active||selected)return;
+
+ selected=true;
+
+ document.getElementById("s"+n).classList.add("selected");
+
+ for(let i=0;i<3;i++)document.getElementById("s"+i).disabled=true;
+
+ document.getElementById("status").textContent="Навык выбран. Противник тоже делает ход...";
+
+ setTimeout(()=>resolve(n),900);
+
+}
+
+function resolve(n){
+
+ if(!active)return;
+
+ let enemySkill=Math.floor(Math.random()*3);
+
+ let playerDamage=[150,220,0][n];
+
+ let enemyDamage=[140,190,0][enemySkill];
+
+ let message="";
+
+ if(n===2){
+
+  shield=true;
+
+  message+="Ты активировал огненный щит. ";
+
+ }else{
+
+  enemyHP=Math.max(0,enemyHP-playerDamage);
+
+  message+="Ты нанёс "+playerDamage+" урона. ";
+
+ }
+
+ if(enemySkill===2){
+
+  message+="Противник поднял защиту. ";
+
+  shield=true;
+
+ }else if(shield){
+
+  message+="Щит защитил тебя от атаки! ";
+
+  shield=false;
+
+ }else{
+
+  playerHP=Math.max(0,playerHP-enemyDamage);
+
+  message+="Противник нанёс "+enemyDamage+" урона.";
+
+ }
+
+ document.getElementById("log").textContent=message;
+
+ update();
+
+ if(enemyHP<=0||playerHP<=0){
+
+  active=false;
+
+  if(enemyHP<=0){
+
+   wins++;crystals+=50;
+
+   if(wins%3===0){level++;document.getElementById("power").textContent=100+(level-1)*20;}
+
+   document.getElementById("status").textContent="🏆 Победа! +50 кристаллов";
+
+   document.getElementById("log").textContent+=" Ты победил! Получено 50 кристаллов.";
+
+  }else{
+
+   document.getElementById("status").textContent="💀 Поражение. Попробуй ещё раз!";
+
+  }
+
+  crystals=crystals;
+
+  document.getElementById("crystals").textContent=crystals;
+
+  document.getElementById("wins").textContent=wins;
+
+  document.getElementById("level").textContent=level;
+
+  document.getElementById("battle").style.display="none";
+
+  document.getElementById("find").style.display="block";
+
+  document.getElementById("find").textContent="⚔️ Сразиться снова";
+
+ }else{
+
+  selected=false;
+
+  resetButtons();
+
+  document.getElementById("status").textContent="Твой ход! Выбирай следующий навык.";
+
+ }
+
+}
+
+function update(){
+
+ document.getElementById("playerHp").textContent=playerHP+" / 1000 HP";
+
+ document.getElementById("enemyHp").textContent=enemyHP+" / 1000 HP";
+
+ document.getElementById("playerBar").style.width=(playerHP/10)+"%";
+
+ document.getElementById("enemyBar").style.width=(enemyHP/10)+"%";
+
+}
+
+</script>
+
+</body>
+
+</html>
